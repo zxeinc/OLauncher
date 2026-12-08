@@ -36,6 +36,8 @@
 
 #include "LaunchController.h"
 
+#include <QPointer>
+
 #include <meta/BaseEntity.h>
 
 #include "Application.h"
@@ -497,6 +499,13 @@ void LaunchController::onFailed(QString reason)
 
 void LaunchController::onProgressRequested(Task* task) const
 {
+    if (m_inlineProgress && m_inlineProgress(task)) {
+        const QPointer<Task> activeTask(task);
+        m_launcher->proceed();
+        if (activeTask && !activeTask->isRunning() && !activeTask->isFinished())
+            QMetaObject::invokeMethod(activeTask.data(), &Task::start, Qt::QueuedConnection);
+        return;
+    }
     ProgressDialog progDialog(m_parentWidget);
     progDialog.setSkipButton(true, tr("Abort"));
     m_launcher->proceed();

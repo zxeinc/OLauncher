@@ -50,6 +50,7 @@
 #include "minecraft/auth/MinecraftAccount.h"
 
 class LaunchController;
+class OkrugaHome;
 class NewsChecker;
 class QToolButton;
 class InstanceProxyModel;
@@ -232,6 +233,8 @@ class MainWindow : public QMainWindow {
 
    private:
     Ui::MainWindow* ui;
+    OkrugaHome* okrugaHome = nullptr;
+    void showPersonalProfiles();
     // these are managed by Qt's memory management model!
     InstanceView* view = nullptr;
     InstanceProxyModel* proxymodel = nullptr;

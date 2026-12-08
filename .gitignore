@@ -46,6 +46,10 @@ secrets/
 run/
 
 .cache/
+.build-tools/
+/aqtinstall.log
+/install/
+/OLauncher-Setup.exe
 
 # Nix/NixOS
 .direnv/

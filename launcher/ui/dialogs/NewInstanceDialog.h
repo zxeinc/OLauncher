@@ -56,7 +56,8 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
     explicit NewInstanceDialog(const QString& initialGroup,
                                const QString& url = QString(),
                                const QMap<QString, QString>& extra_info = {},
-                               QWidget* parent = 0);
+                               QWidget* parent = nullptr,
+                               bool personalProfile = false);
     ~NewInstanceDialog();
 
     void updateDialogState();
@@ -88,6 +89,7 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
     Ui::NewInstanceDialog* ui = nullptr;
     PageContainer* m_container = nullptr;
     QDialogButtonBox* m_buttons = nullptr;
+    bool m_personalProfile = false;
 
     QString InstIconKey;
     ImportPage* importPage = nullptr;

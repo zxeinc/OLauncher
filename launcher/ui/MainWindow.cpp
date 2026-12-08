@@ -55,6 +55,9 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QButtonGroup>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -66,12 +69,15 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QProgressDialog>
+#include <QPushButton>
 #include <QShortcut>
 #include <QStatusBar>
 #include <QToolBar>
 #include <QToolButton>
+#include <QVBoxLayout>
 #include <QWidget>
 #include <QWidgetAction>
+#include "OkrugaHome.h"
 #include <memory>
 
 #include <BaseInstance.h>
@@ -429,9 +435,29 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
 
-    // removing this looks stupid
-    view->setFocus();
-
+    view->hide();
+    okrugaHome = new OkrugaHome(ui->centralWidget);
+    ui->horizontalLayout->setContentsMargins(0, 0, 0, 0);
+    ui->horizontalLayout->addWidget(okrugaHome);
+    okrugaHome->openSettings = [this] { on_actionSettings_triggered(); };
+    okrugaHome->openProfiles = [this] { showPersonalProfiles(); };
+    okrugaHome->openAccounts = [this](const QPoint& anchor) {
+        if (APPLICATION->accounts()->count() == 0 || !APPLICATION->accounts()->defaultAccount()) {
+            on_actionManageAccounts_triggered();
+            return;
+        }
+        if (!ui->actionAccountsButton->menu())
+            repopulateAccountsMenu();
+        ui->actionAccountsButton->menu()->popup(anchor);
+    };
+    connect(APPLICATION->accounts(), &AccountList::defaultAccountChanged, okrugaHome, &OkrugaHome::updateAccount);
+    connect(APPLICATION->accounts(), &AccountList::listChanged, okrugaHome, &OkrugaHome::updateAccount);
+    for (auto* toolbar : findChildren<QToolBar*>(QString(), Qt::FindDirectChildrenOnly))
+        toolbar->hide();
+    ui->menuBar->hide();
+    ui->statusBar->hide();
+    resize(qMax(width(), 830), qMax(height(), 545));
+    setMinimumSize(590, 470);
     retranslateUi();
 }
 
@@ -440,10 +466,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 #ifndef Q_OS_MAC
 void MainWindow::keyReleaseEvent(QKeyEvent* event)
 {
-    if (event->key() == Qt::Key_Alt && !APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool())
-        ui->menuBar->setVisible(!ui->menuBar->isVisible());
-    else
-        QMainWindow::keyReleaseEvent(event);
+    QMainWindow::keyReleaseEvent(event);
 }
 #endif
 
@@ -591,6 +614,8 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
 
 void MainWindow::updateMainToolBar()
 {
+    if (okrugaHome)
+        return;
     ui->menuBar->setVisible(APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
     ui->mainToolBar->setVisible(ui->menuBar->isNativeMenuBar() || !APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
     ui->actionCAT->setVisible(APPLICATION->settings()->get("CatButtonVisible").toBool());
@@ -1385,10 +1410,69 @@ void MainWindow::globalSettingsClosed()
     updateLaunchButton();
     updateThemeMenu();
     updateStatusCenter();
+    if (okrugaHome)
+        okrugaHome->updateTheme();
     // This needs to be done to prevent UI elements disappearing in the event the config is changed
     // but Prism Launcher exits abnormally, causing the window state to never be saved:
     APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
     update();
+}
+
+void MainWindow::showPersonalProfiles()
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Профили игры"));
+    dialog.setMinimumWidth(450);
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* label = new QLabel(tr("Выберите отдельный профиль Minecraft."), &dialog);
+    layout->addWidget(label);
+    auto* profiles = new QComboBox(&dialog);
+    layout->addWidget(profiles);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+    auto* add = buttons->addButton(tr("Создать"), QDialogButtonBox::ActionRole);
+    auto* edit = buttons->addButton(tr("Версии и моды"), QDialogButtonBox::ActionRole);
+    auto* play = buttons->addButton(tr("Запустить"), QDialogButtonBox::ActionRole);
+    layout->addWidget(buttons);
+    auto populate = [&] {
+        profiles->clear();
+        auto* instances = APPLICATION->instances();
+        for (int i = 0; i < instances->count(); ++i) {
+            const auto* instance = instances->at(i);
+            if (instance->getManagedPackType() != "okruga")
+                profiles->addItem(instance->name(), instance->id());
+        }
+        const bool hasProfiles = profiles->count() != 0;
+        profiles->setPlaceholderText(tr("Личных профилей пока нет"));
+        edit->setEnabled(hasProfiles);
+        play->setEnabled(hasProfiles);
+    };
+    auto selection = [&] {
+        return APPLICATION->instances()->getInstanceById(profiles->currentData().toString());
+    };
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    connect(add, &QPushButton::clicked, &dialog, [&] {
+        NewInstanceDialog newProfile(QString(), QString(), {}, &dialog, true);
+        if (newProfile.exec()) {
+            if (auto* task = newProfile.extractTask())
+                instanceFromInstanceTask(task);
+            APPLICATION->instances()->loadList();
+            populate();
+        }
+    });
+    connect(edit, &QPushButton::clicked, &dialog, [&] {
+        if (auto* instance = selection()) {
+            dialog.accept();
+            APPLICATION->showInstanceWindow(instance);
+        }
+    });
+    connect(play, &QPushButton::clicked, &dialog, [&] {
+        if (auto* instance = selection()) {
+            dialog.accept();
+            APPLICATION->launch(instance);
+        }
+    });
+    populate();
+    dialog.exec();
 }
 
 void MainWindow::on_actionEditInstance_triggered()

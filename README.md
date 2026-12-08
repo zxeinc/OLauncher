@@ -1,3 +1,11 @@
+# Okruga Launcher
+
+Лаунчер сервера «Округа» для Minecraft Java Edition. На главной — вход, сборка сервера и кнопка «Играть». Отдельные установки Minecraft доступны в **Настройки → Профили игры**.
+
+Настройка адреса сервера, списка модов и сборки под Windows описана в [документации OLauncher](pack/README.md). Состояние первого выпуска зафиксировано в [STATUS.md](STATUS.md).
+
+## Исходный проект — PineconeMC
+
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="/program_info/ru.pineconemc.launcher.logo-darkmode.svg">

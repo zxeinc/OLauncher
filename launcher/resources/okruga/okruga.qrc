@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/okruga">
+        <file alias="pack.json">../../../pack/okruga.json</file>
+        <file>sun.png</file>
+    </qresource>
+</RCC>

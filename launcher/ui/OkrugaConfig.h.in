@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+
+#define OKRUGA_PACK_URL "@Okruga_PACK_URL@"
+#define OKRUGA_SERVER "@Okruga_SERVER@"

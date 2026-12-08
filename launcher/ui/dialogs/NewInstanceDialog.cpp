@@ -70,8 +70,9 @@
 NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
                                      const QString& url,
                                      const QMap<QString, QString>& extra_info,
-                                     QWidget* parent)
-    : QDialog(parent), ui(new Ui::NewInstanceDialog)
+                                     QWidget* parent,
+                                     bool personalProfile)
+    : QDialog(parent), ui(new Ui::NewInstanceDialog), m_personalProfile(personalProfile)
 {
     ui->setupUi(this);
 
@@ -90,6 +91,10 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     ui->groupBox->addItems(groups);
     ui->groupBox->setCurrentIndex(index);
     ui->groupBox->lineEdit()->setPlaceholderText(tr("No group"));
+    if (m_personalProfile) {
+        ui->groupBox->hide();
+        ui->groupLabel->hide();
+    }
 
     // NOTE: m_buttons must be initialized before PageContainer, because it indirectly accesses m_buttons through setSuggestedPack! Do not
     // move this below.
@@ -170,6 +175,9 @@ void NewInstanceDialog::accept()
 QList<BasePage*> NewInstanceDialog::getPages()
 {
     QList<BasePage*> pages;
+
+    if (m_personalProfile)
+        return {new CustomPage(this)};
 
     importPage = new ImportPage(this);
 

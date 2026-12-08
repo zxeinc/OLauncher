@@ -46,6 +46,7 @@
 #include <QIcon>
 #include <QMutex>
 #include <QUrl>
+#include <functional>
 
 #include "QObjectPtr.h"
 
@@ -76,6 +77,7 @@ class MCEditTool;
 class ThemeManager;
 class IconTheme;
 class BaseInstance;
+class Task;
 
 class LogModel;
 
@@ -222,7 +224,8 @@ class Application : public QApplication {
                 LaunchMode mode = LaunchMode::Normal,
                 std::shared_ptr<MinecraftTarget> targetToJoin = nullptr,
                 shared_qobject_ptr<MinecraftAccount> accountToUse = nullptr,
-                const QString& offlineName = QString());
+                const QString& offlineName = QString(),
+                std::function<bool(Task*)> inlineProgress = {});
     bool kill(BaseInstance* instance);
     void closeCurrentWindow();
 
