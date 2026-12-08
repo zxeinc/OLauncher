@@ -1701,9 +1701,16 @@ if(WIN32 OR (UNIX AND APPLE))
     # Add qtlogging.ini as a config file
     install(
         FILES "qtlogging.ini"
-        DESTINATION ${CMAKE_INSTALL_PREFIX}/${RESOURCES_DEST_DIR}
+        DESTINATION ${RESOURCES_DEST_DIR}
         COMPONENT bundle
     )
+    if(WIN32)
+        install(FILES "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${RESOURCES_DEST_DIR}" RENAME LICENSE.txt COMPONENT bundle)
+        if(MSVC)
+            set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${RESOURCES_DEST_DIR}")
+            include(InstallRequiredSystemLibraries)
+        endif()
+    endif()
 endif()
 
 find_program(CLANG_FORMAT clang-format OPTIONAL)

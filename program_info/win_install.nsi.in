@@ -13,7 +13,7 @@ InstallDirRegKey HKCU "Software\@Launcher_CommonName@" "InstallDir"
 RequestExecutionLevel user
 OutFile "../OLauncher-Setup.exe"
 
-!define MUI_ICON "../@Launcher_Branding_ICO@"
+!define MUI_ICON "@CMAKE_SOURCE_DIR@/program_info/okruga.ico"
 
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\@Launcher_CommonName@"
 
@@ -377,7 +377,7 @@ Section "@Launcher_DisplayName@"
   File "@Launcher_APP_BINARY_NAME@.exe"
   File /nonfatal "@Launcher_APP_BINARY_NAME@_filelink.exe"
   File /nonfatal "@Launcher_APP_BINARY_NAME@_updater.exe"
-  File /oname=LICENSE.txt "@CMAKE_SOURCE_DIR@/LICENSE"
+  File "LICENSE.txt"
   File "qt.conf"
   File "qtlogging.ini"
   File *.dll
